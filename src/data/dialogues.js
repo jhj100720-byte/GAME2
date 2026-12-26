@@ -1,0 +1,20 @@
+export const dialogues = [
+  { speaker: 'SYSTEM', text: '…코드 시그마, 대상이 깨어났다.' },
+  { speaker: 'UNKNOWN', text: '큼… 아아, 에타-1225. 들립니까?' },
+  { speaker: 'SYSTEM', text: '…청각 센서는 정상인 것 같군. 움직여 보시겠습니까.' },
+  { speaker: 'SYSTEM', text: '움직임도 정상 작동… 좋습니다. 문 밖으로 이동하십시오.' },
+  { speaker: 'UNKNOWN', text: '앞에 지팡이가 보이십니까. 잡아, 병기면.' },
+  { speaker: 'SYSTEM', text: '해당 장비의 이름은 VP-2258. 지팡이로 보이나, 우측 버튼을 누르면 검 형태로…' },
+  { speaker: 'UNKNOWN', text: '설명은 그만두고 빨리 진행이나 해! 홀로그램으로 교본이나 띄우라고!' },
+  { speaker: 'SYSTEM', text: '…하, 앞에 있는 저 훈련용 더미에 휘두르십시오. 버튼 조작으로 변형이 가능합니다.' },
+  { speaker: 'UNKNOWN', text: '꽤나 정상적이잖아? 이번 기체는 나쁘지 않군.' },
+  { speaker: 'SYSTEM', text: '좋습니다. 그럼 다음 단계로 넘어갈까요. 회복 혈청 테스트입니다.' },
+  { speaker: 'SYSTEM', text: '…시스템 전체 정상 작동을 확인했습니다. 다음 방으로 넘어가십시오.' },
+  { speaker: 'UNKNOWN', text: '자, 좋다, 에타-1225! 통합 점검이다. 저 앞에 있는 기체를 상대해 봐라!' },
+  { speaker: 'UNKNOWN', text: '야, 프세! 베타-391 가동해!' },
+  { speaker: 'SYSTEM', text: '…좋네요. 이번 기체는 예상 산출 범위 이상입니다. 성공작이군요.' },
+  { speaker: 'UNKNOWN', text: '자, 이제 저놈은 다시 동결시키고 우린 퇴근하자ㄱ—' },
+  { speaker: 'SYSTEM', text: '경고. 시설 내부에서 비인가 에너지 반응 감지.' },
+  { speaker: 'UNKNOWN', text: '…뭐야? 방금 그 소리는.' },
+  { speaker: 'SYSTEM', text: '비상 상황입니다. 격리 장치가 손상되었습니다.' }
+];

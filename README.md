@@ -1,33 +1,35 @@
-# TARTAROS — React Metroidvania Prototype
+# TARTAROS — Phase 1 Stabilization
 
-## Run locally
-1. Install Node.js (LTS).
-2. In this folder run `npm install`
-3. Run `npm run dev`
-4. Open the local URL shown by Vite.
+React + Vite project for Vercel deployment.
 
-## Build
-`npm run build`
+## Requirements
+- Node.js 18 or newer
+- npm
 
-## Deploy to Vercel
-1. Upload this project to a GitHub repository.
-2. In Vercel choose **Add New → Project** and import the repository.
-3. Framework preset: Vite (usually detected automatically).
-4. Build command: `npm run build`
-5. Output directory: `dist`
-6. Deploy.
+## Local development
+```bash
+npm install
+npm run dev
+```
 
-## Controls
-- A / D or Left / Right: Move
-- Space / W / Up: Jump
-- J: Sword attack
-- Q: Toggle VP-2258 form (staff / sword)
-- E: Interact / pick up weapon / use healing serum
-- Shift: Dash
-- M: Map
-- Enter or click: Advance dialogue
+## Production build
+```bash
+npm run build
+```
 
-## Notes
-- The supplied title-city and laboratory images are used as scene backgrounds.
-- The Type-A7 concept sheet is cropped into a transparent character cutout for this prototype. It is a placeholder visual, not a full animation sprite sheet.
-- This is a first playable prototype: room transitions, full enemy AI, animated character frames, save slots, and the full story route remain to be implemented.
+Vite writes the production site to `dist/`.
+
+## Vercel
+- Framework Preset: Vite
+- Build Command: `npm run build`
+- Output Directory: `dist`
+
+## Phase 1 changes
+- Fixed the invalid escaped-newline source issue by replacing the affected game component with clean JSX.
+- Moved title-screen and dialogue-overlay UI into separate components.
+- Moved story dialogue data into `src/data/dialogues.js`.
+- Kept the gameplay simulation in refs and limited React player snapshots to 20 updates per second rather than rendering on every animation frame.
+- Kept one animation loop and one set of keyboard listeners for each gameplay session.
+- Replaced floating `latest` package versions with pinned dependency versions for more reproducible installs.
+
+The source was statically inspected in this environment. A production Vite build could not be run because npm package installation timed out and the packages were not present in the local cache. Run `npm install` and `npm run build` in Vercel or locally to complete the build verification.
