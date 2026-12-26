@@ -1,0 +1,57 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500&display=swap');
+:root{font-family:'Noto Serif KR',serif;color:#e5e8f0;background:#050812;font-synthesis:none}
+*{box-sizing:border-box}html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}button{font:inherit;color:inherit;cursor:pointer}
+.titleScreen{height:100%;width:100%;position:relative;background:url('/assets/title-city.png') center center/cover no-repeat;display:grid;place-items:center;overflow:hidden}
+.titleShade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,7,16,.35),rgba(4,8,19,.55) 45%,rgba(3,7,16,.3)),linear-gradient(0deg,rgba(3,6,14,.65),transparent 55%)}
+.titleContent{position:relative;width:min(720px,92vw);height:100%;display:flex;flex-direction:column;align-items:center;padding-top:12vh;text-align:center}
+.sigil{font-family:'Cormorant Garamond';font-size:54px;color:#dce5ff;text-shadow:0 0 22px #9fbfff;margin-bottom:-12px}
+.titleWord{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(58px,10vw,118px);letter-spacing:.11em;color:#f1f1f7;text-shadow:0 0 25px rgba(218,231,255,.65);line-height:1.1}
+.ornament{font-family:'Cormorant Garamond';font-size:19px;letter-spacing:3px;color:#d8deed;margin:7px 0 12vh}
+.titleMenu{display:flex;flex-direction:column;gap:7px;width:250px}
+.titleMenu button{background:transparent;border:0;padding:8px 14px;font-size:17px;letter-spacing:.18em;color:#c4c8d4;text-shadow:0 1px 8px #000;transition:.2s}
+.titleMenu button:hover,.titleMenu .selected{color:#fff;text-shadow:0 0 14px #d7e5ff;transform:scale(1.08)}
+.titleMenu .selected:before{content:'✧';margin-right:14px;color:#d7e5ff}.titleMenu .selected:after{content:'✧';margin-left:14px;color:#d7e5ff}
+.titleFoot{position:absolute;bottom:28px;font:11px 'Cormorant Garamond';letter-spacing:.35em;color:#aab5ca}
+.gameShell{height:100%;width:100%;display:flex;flex-direction:column;background:#050914}
+.gameViewport{position:relative;flex:1;overflow:hidden;min-height:0;background:#080e1c}
+.roomBg{position:absolute;inset:0;background-position:center;background-size:cover;filter:brightness(.85) saturate(.9)}
+.roomVignette{position:absolute;inset:0;background:linear-gradient(0deg,rgba(2,5,13,.5),transparent 35%),linear-gradient(90deg,rgba(2,6,15,.14),transparent 50%,rgba(2,6,15,.2))}
+.roomContent{position:absolute;inset:0 auto 0 0;width:1800px;transition:transform .05s linear}
+.worldLabel{position:absolute;top:25px;left:34px;display:flex;flex-direction:column;gap:4px;text-shadow:0 2px 8px #000}
+.worldLabel span{font:22px 'Cormorant Garamond';letter-spacing:.25em}.worldLabel b{font-size:12px;font-weight:300;letter-spacing:.2em;color:#aab8d1}
+.groundLine{position:absolute;left:0;right:0;bottom:12.5%;height:3px;background:linear-gradient(90deg,transparent,#9ebeff,rgba(180,207,255,.6),transparent);box-shadow:0 0 14px #8ab8ff}
+.playerSprite{position:absolute;bottom:12.5%;width:145px;height:390px;display:flex;align-items:end;justify-content:center;transform-origin:center bottom;z-index:4;transition:filter .1s}
+.playerSprite img{height:100%;width:auto;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(0,0,0,.7))}
+.weapon{position:absolute;width:5px;height:150px;right:3px;bottom:10px;background:linear-gradient(#a8dfff,#263f69);box-shadow:0 0 10px #68bfff;transform:rotate(-8deg);transform-origin:bottom}
+.weapon.sword{height:120px;width:9px;border-radius:5px;background:linear-gradient(90deg,#24344b,#e4f3ff,#536d91);transform:rotate(32deg);bottom:85px}
+.slash{position:absolute;right:-75px;bottom:125px;width:130px;height:95px;border-top:5px solid #bde8ff;border-radius:50%;transform:rotate(-25deg);filter:drop-shadow(0 0 12px #65bfff)}
+.weaponPickup{position:absolute;left:490px;bottom:13%;width:60px;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:end;color:#cce6ff;text-shadow:0 0 8px #4daaff;font:11px 'Cormorant Garamond';transition:opacity .3s}
+.pickupStaff{height:130px;width:5px;background:linear-gradient(#c5eaff,#253c61);box-shadow:0 0 12px #64baff;position:relative}
+.pickupStaff:before{content:'◇';position:absolute;top:-23px;left:-9px;font-size:25px}
+.weaponPickup small{font:10px 'Noto Serif KR';color:#fff}
+.trainingDummy{position:absolute;left:830px;bottom:12.5%;height:180px;width:70px;filter:drop-shadow(0 0 8px #000)}
+.dummyHead{width:42px;height:42px;border:3px solid #6e829e;border-radius:50%;margin:auto;background:#18243a}
+.dummyBody{height:125px;width:65px;margin:auto;background:linear-gradient(90deg,#182236,#566781,#1a263c);clip-path:polygon(25% 0,75% 0,100% 100%,0 100%);border:1px solid #9cb8db}
+.dummyLabel{font:10px 'Cormorant Garamond';text-align:center;color:#a9c9f3;letter-spacing:.1em}
+.bossUnit{position:absolute;bottom:12.5%;height:310px;width:150px;display:grid;place-items:center;background:linear-gradient(90deg,transparent,rgba(8,17,32,.8),transparent);border-bottom:3px solid #6c9bc9}
+.bossCore{font:80px 'Cormorant Garamond';color:#a8d8ff;text-shadow:0 0 25px #60aaff}
+.bossName{position:absolute;bottom:-24px;font:13px 'Cormorant Garamond';letter-spacing:.2em}
+.hud{position:absolute;top:24px;left:30px;right:30px;display:flex;justify-content:space-between;align-items:start;pointer-events:none;text-shadow:0 2px 8px #000}
+.health{display:flex;align-items:center;gap:10px;font:11px 'Cormorant Garamond';letter-spacing:.15em}.healthBar{width:150px;height:7px;border:1px solid #a6bddc;background:#111c30}.healthBar i{display:block;height:100%;background:linear-gradient(90deg,#4a78b4,#b5ddff);box-shadow:0 0 8px #6fbaff}
+.hudRight{display:flex;gap:20px;font:11px 'Cormorant Garamond';letter-spacing:.16em;color:#d3dced}
+.bossHud{position:absolute;top:70px;left:50%;transform:translateX(-50%);width:260px;text-align:center;font:12px 'Cormorant Garamond';letter-spacing:.2em}.bossHud div{height:5px;border:1px solid #9db9df;margin-top:8px}.bossHud i{display:block;height:100%;background:#a7cfff}
+.controlsHint{position:absolute;bottom:18px;right:24px;font-size:11px;color:#d5dcec;text-shadow:0 1px 5px #000;letter-spacing:.04em}
+.toast{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);padding:9px 18px;background:rgba(5,12,25,.8);border:1px solid rgba(156,193,239,.35);font-size:12px;color:#e4efff;white-space:nowrap;z-index:10;box-shadow:0 5px 20px #0008}
+.titleToast{bottom:25px}
+.dialogueOverlay{position:absolute;inset:0;background:rgba(1,4,10,.2);display:flex;align-items:end;justify-content:center;padding:28px;z-index:20}
+.dialogueBox{width:min(850px,95%);padding:22px 28px 18px;background:linear-gradient(120deg,rgba(8,15,29,.96),rgba(15,25,44,.94));border:1px solid rgba(159,195,237,.45);box-shadow:0 0 35px #0009;cursor:pointer}
+.dialogueBox>span{font:12px 'Cormorant Garamond';letter-spacing:.25em;color:#a8cfff}
+.dialogueBox p{font-size:17px;line-height:1.8;margin:10px 0 14px;color:#eef3fc}
+.dialogueBox small{display:block;text-align:right;color:#93a4bf;font-size:10px}
+.dialogueBox button{background:transparent;border:1px solid #8faed5;padding:7px 22px}
+.mapPanel{position:absolute;inset:18% 20%;z-index:30;background:rgba(5,12,25,.96);border:1px solid #9bb6d9;padding:24px;box-shadow:0 0 50px #000}
+.mapPanel button{float:right;background:transparent;border:0}.mapPanel h3{font:24px 'Cormorant Garamond';letter-spacing:.2em}.mapLine{display:flex;align-items:center;gap:15px;margin:45px 0}.mapLine i{height:1px;flex:1;background:#91b5e5}.locked{color:#66758b}.mapPanel p{font-size:12px;color:#9eabc0}
+.belowBar{height:38px;display:flex;align-items:center;gap:15px;padding:0 18px;background:#070c17;border-top:1px solid #27364e;font:10px 'Cormorant Garamond';letter-spacing:.2em;color:#8d9bb2}
+.belowBar span{margin-right:auto}.belowBar button{background:transparent;border:0;color:#b7c5d9;font-size:11px}
+.mobileControls{display:none}
+@media(max-width:700px){.titleContent{padding-top:17vh}.ornament{margin-bottom:10vh}.titleMenu button{font-size:15px}.playerSprite{height:260px;width:100px}.controlsHint{font-size:9px;left:10px;right:10px;text-align:center;bottom:8px}.hud{left:12px;right:12px;top:12px}.healthBar{width:90px}.hudRight{gap:8px;font-size:9px}.dialogueOverlay{padding:10px}.dialogueBox{padding:15px}.dialogueBox p{font-size:14px}.mobileControls{display:flex;justify-content:center;gap:10px;background:#080e1b;padding:8px}.mobileControls button{background:#17253a;border:1px solid #526b8e;border-radius:8px;padding:10px 18px}.mapPanel{inset:15% 5%}}
