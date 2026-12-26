@@ -61,7 +61,8 @@ export default function App(){
       if(k==='shift'){world.current.dash=.18;world.current.vx=world.current.face*850;}
       if(k==='e'){
         if(world.current.x>130 && world.current.x<420 && !weapon){setWeapon(true);notify('VP-2258 획득 · J 공격 / Q 형태 변환');}
-        else if(world.current.x>760 && weapon && !boss.active){setBoss({x:world.current.x+280,hp:100,active:true,hitFlash:0});notify('베타-391 · 전투 테스트 시작');}\n        else if(world.current.x>roomWidth-230){setChapter('연구소 외곽 통로');notify('구역 이동은 다음 개발 단계에서 확장됩니다.');}
+        else if(world.current.x>760 && weapon && !boss.active){setBoss({x:world.current.x+280,hp:100,active:true,hitFlash:0});notify('베타-391 · 전투 테스트 시작');}
+        else if(world.current.x>roomWidth-230){setChapter('연구소 외곽 통로');notify('구역 이동은 다음 개발 단계에서 확장됩니다.');}
         else if(world.current.hp<100&&!healUsed){world.current.hp=Math.min(100,world.current.hp+40);setHealUsed(true);notify('회복 혈청 사용 · 체력 회복');}
       }
       if(k==='m')setShowMap(v=>!v);
