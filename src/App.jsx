@@ -46,7 +46,8 @@ export default function App(){
     if(dialogue<dialogues.length-1){setDialogue(d=>d+1);}
     else {setDialogue(-1);setScreen('game');setToast('WASD / 방향키로 이동 · J 공격 · E 상호작용');}
   };
-  nextDialogueRef.current=nextDialogue;\n  const notify=(s)=>{setToast(s);window.clearTimeout(notify.timer);notify.timer=window.setTimeout(()=>setToast(''),2300);};
+  nextDialogueRef.current=nextDialogue;
+  const notify=(s)=>{setToast(s);window.clearTimeout(notify.timer);notify.timer=window.setTimeout(()=>setToast(''),2300);};
 
   useEffect(()=>{
     if(screen!=='game') return;
