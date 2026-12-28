@@ -16,6 +16,8 @@ export default function App() {
   const [player, setPlayer] = useState(INITIAL_WORLD);
   const [weapon, setWeapon] = useState(false);
   const [weaponMode, setWeaponMode] = useState(false);
+  const [weaponTransforming, setWeaponTransforming] = useState(false);
+  const [weaponTransformTarget, setWeaponTransformTarget] = useState('');
   const [healUsed, setHealUsed] = useState(false);
   const [boss, setBoss] = useState(INITIAL_BOSS);
   const [toast, setToast] = useState('');
@@ -27,6 +29,8 @@ export default function App() {
   const bossRef = useRef(INITIAL_BOSS());
   const weaponRef = useRef(false);
   const weaponModeRef = useRef(false);
+  const weaponTransformingRef = useRef(false);
+  const weaponTransformTimerRef = useRef([]);
   const healUsedRef = useRef(false);
   const keysRef = useRef({});
   const rafRef = useRef(0);
@@ -60,6 +64,11 @@ export default function App() {
     setBoss(freshBoss);
     setWeapon(false);
     setWeaponMode(false);
+    setWeaponTransforming(false);
+    setWeaponTransformTarget('');
+    weaponTransformingRef.current = false;
+    weaponTransformTimerRef.current.forEach(window.clearTimeout);
+    weaponTransformTimerRef.current = [];
     setHealUsed(false);
     setShowMap(false);
     setChapter('기동 연구소');
@@ -86,6 +95,11 @@ export default function App() {
     setBoss(INITIAL_BOSS());
     setWeapon(false);
     setWeaponMode(false);
+    setWeaponTransforming(false);
+    setWeaponTransformTarget('');
+    weaponTransformingRef.current = false;
+    weaponTransformTimerRef.current.forEach(window.clearTimeout);
+    weaponTransformTimerRef.current = [];
     setHealUsed(false);
     setShowMap(false);
     setDialogue(-1);
@@ -117,12 +131,25 @@ export default function App() {
       keysRef.current[key] = true;
       const world = worldRef.current;
 
-      if (key === 'j' && weaponRef.current && world.attack <= 0) { world.attack = 0.22; world.attackHit = false; }
-      if (key === 'q' && weaponRef.current) {
+      if (key === 'j' && weaponRef.current && world.attack <= 0) { world.attack = 0.48; world.attackHit = false; }
+      if (key === 'q' && weaponRef.current && !weaponTransformingRef.current) {
+        // VP-2258 keeps its long metal shaft intact. Only the upper ornament rotates;
+        // the core lights and the holographic blade deploys/retracts from that point.
+        weaponTransformingRef.current = true;
+        setWeaponTransforming(true);
         const nextMode = !weaponModeRef.current;
-        weaponModeRef.current = nextMode;
-        setWeaponMode(nextMode);
-        notify(nextMode ? 'VP-2258 · 검 형태' : 'VP-2258 · 지팡이 형태');
+        setWeaponTransformTarget(nextMode ? 'sword' : 'staff');
+        const swapTimer = window.setTimeout(() => {
+          weaponModeRef.current = nextMode;
+          setWeaponMode(nextMode);
+          notify(nextMode ? 'VP-2258 · 홀로그램 검날 전개' : 'VP-2258 · 검날 수납');
+        }, 390);
+        const finishTimer = window.setTimeout(() => {
+          weaponTransformingRef.current = false;
+          setWeaponTransforming(false);
+          setWeaponTransformTarget('');
+        }, 850);
+        weaponTransformTimerRef.current.push(swapTimer, finishTimer);
       }
       if ((key === ' ' || key === 'w' || key === 'arrowup') && world.ground) {
         world.vy = -620;
@@ -210,7 +237,7 @@ export default function App() {
 
       // Move the character and camera directly each frame for smooth motion.
       if (playerSpriteRef.current) {
-        playerSpriteRef.current.style.left = `${world.x}px`;
+        playerSpriteRef.current.style.left = `${world.x - 120}px`;
         playerSpriteRef.current.style.transform = `translateY(${world.y}px) scaleX(${world.face})`;
       }
       if (roomContentRef.current) {
@@ -242,7 +269,18 @@ export default function App() {
 
   useEffect(() => () => {
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    weaponTransformTimerRef.current.forEach(window.clearTimeout);
   }, []);
+
+  const animationMode = player.attack > 0
+    ? (weaponMode ? 'sprite-sword-attack' : 'sprite-staff-attack')
+    : !player.ground
+      ? 'sprite-jump'
+      : Math.abs(player.vx) > 350
+        ? 'sprite-run'
+        : Math.abs(player.vx) > 20
+          ? 'sprite-walk'
+          : 'sprite-idle';
 
   if (screen === 'title') return <TitleScreen onStart={start} onNotify={notify} toast={toast} />;
 
@@ -254,10 +292,21 @@ export default function App() {
         <div className="roomContent" ref={roomContentRef} style={{ transform: `translateX(${Math.max(-520, Math.min(0, 520 - player.x * 0.28))}px)` }}>
           <div className="worldLabel"><span>TARTAROS</span><b>{chapter}</b></div>
           <div className="weaponPickup" style={{ opacity: weapon ? 0 : 1 }}><div className="pickupStaff">⌁</div><span>VP-2258</span><small>E : 획득</small></div>
-          <div className="playerSprite" ref={playerSpriteRef} style={{ left: player.x, transform: `translateY(${player.y}px) scaleX(${player.face})`, opacity: player.invulnerable > 0 && Math.floor(player.invulnerable * 12) % 2 === 0 ? 0.45 : 1 }}>
-            <img src="/assets/type-a7.png" alt="Type-A7 플레이어 캐릭터" />
-            {player.attack > 0 && <div className="slash" />}
-            {weapon && <div className={`weapon ${weaponMode ? 'sword' : ''}`} />}
+          <div
+            className={`playerSprite ${animationMode}`}
+            ref={playerSpriteRef}
+            role="img"
+            aria-label="Type-A7 플레이어 캐릭터"
+            style={{ left: player.x - 120, transform: `translateY(${player.y}px) scaleX(${player.face})`, opacity: player.invulnerable > 0 && Math.floor(player.invulnerable * 12) % 2 === 0 ? 0.45 : 1 }}
+          >
+            {weapon && (
+              <div className={`weaponRig ${weaponMode ? 'weaponRigSword' : ''} ${weaponTransforming ? 'weaponRigTransforming' : ''} ${weaponTransformTarget ? `weaponRigTransformingTo${weaponTransformTarget === 'sword' ? 'Sword' : 'Staff'}` : ''}`} aria-hidden="true">
+                <span className="weaponShaft" />
+                <span className="weaponCore" />
+                <span className="weaponHead" />
+                <span className="weaponBlade" />
+              </div>
+            )}
           </div>
           <div className="trainingDummy" style={{ display: weapon ? 'block' : 'none' }}><div className="dummyHead" /><div className="dummyBody" /><div className="dummyLabel">TRAINING UNIT</div></div>
           {boss.active && boss.hp > 0 && <div className="bossUnit" style={{ left: boss.x }}><div className="bossCore">β</div><div className="bossName">BETA-391</div></div>}
@@ -280,7 +329,7 @@ export default function App() {
         <button onTouchStart={() => { keysRef.current.a = true; }} onTouchEnd={() => { keysRef.current.a = false; }}>◀</button>
         <button onTouchStart={() => { keysRef.current.d = true; }} onTouchEnd={() => { keysRef.current.d = false; }}>▶</button>
         <button onClick={() => { if (worldRef.current.ground) { worldRef.current.vy = -620; worldRef.current.ground = false; } }}>점프</button>
-        <button onClick={() => { if (weaponRef.current) worldRef.current.attack = 0.22; }}>공격</button>
+        <button onClick={() => { if (weaponRef.current && worldRef.current.attack <= 0) { worldRef.current.attack = 0.48; worldRef.current.attackHit = false; } }}>공격</button>
       </div>
     </main>
   );

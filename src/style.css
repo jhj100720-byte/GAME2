@@ -1,17 +1,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500&display=swap');
 :root{font-family:'Noto Serif KR',serif;color:#e5e8f0;background:#050812;font-synthesis:none}
 *{box-sizing:border-box}button:focus-visible{outline:2px solid #c7e6ff;outline-offset:3px}html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}button{font:inherit;color:inherit;cursor:pointer}
-.titleScreen{height:100%;width:100%;position:relative;background:url('/assets/title-city.png') center center/cover no-repeat;display:grid;place-items:center;overflow:hidden}
-.titleShade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,7,16,.35),rgba(4,8,19,.55) 45%,rgba(3,7,16,.3)),linear-gradient(0deg,rgba(3,6,14,.65),transparent 55%)}
-.titleContent{position:relative;width:min(720px,92vw);height:100%;display:flex;flex-direction:column;align-items:center;padding-top:12vh;text-align:center}
-.sigil{font-family:'Cormorant Garamond';font-size:54px;color:#dce5ff;text-shadow:0 0 22px #9fbfff;margin-bottom:-12px}
-.titleWord{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(58px,10vw,118px);letter-spacing:.11em;color:#f1f1f7;text-shadow:0 0 25px rgba(218,231,255,.65);line-height:1.1}
-.ornament{font-family:'Cormorant Garamond';font-size:19px;letter-spacing:3px;color:#d8deed;margin:7px 0 12vh}
-.titleMenu{display:flex;flex-direction:column;gap:7px;width:250px}
-.titleMenu button{background:transparent;border:0;padding:8px 14px;font-size:17px;letter-spacing:.18em;color:#c4c8d4;text-shadow:0 1px 8px #000;transition:.2s}
-.titleMenu button:hover,.titleMenu .selected{color:#fff;text-shadow:0 0 14px #d7e5ff;transform:scale(1.08)}
-.titleMenu .selected:before{content:'✧';margin-right:14px;color:#d7e5ff}.titleMenu .selected:after{content:'✧';margin-left:14px;color:#d7e5ff}
-.titleFoot{position:absolute;bottom:28px;font:11px 'Cormorant Garamond';letter-spacing:.35em;color:#aab5ca}
+/* The painted title artwork is the menu: buttons are transparent hit-zones over its lettering. */
+.titleScreen{height:100%;width:100%;position:relative;background:#050812 url('/assets/title-city.png') center center/100% 100% no-repeat;overflow:hidden}
+.titleHotspots{position:absolute;inset:0}
+.titleHotspot{position:absolute;left:50%;width:23%;height:4.8%;transform:translateX(-50%);border:0;border-radius:4px;background:transparent;cursor:pointer;transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+.titleHotspotStart{top:53.8%}
+.titleHotspotSettings{top:59.8%}
+.titleHotspotAchievements{top:64.8%}
+.titleHotspotCollection{top:69.8%}
+.titleHotspotExit{top:74.8%}
+.titleHotspot:hover,.titleHotspot:focus-visible{background:rgba(135,190,255,.12);box-shadow:0 0 20px rgba(150,205,255,.42),inset 0 0 12px rgba(190,225,255,.15);outline:1px solid rgba(205,231,255,.75);transform:translateX(-50%) scale(1.04)}
+.titleHotspotStart:focus-visible{background:rgba(135,190,255,.16)}
+.titleToast{bottom:25px}
 .gameShell{height:100%;width:100%;display:flex;flex-direction:column;background:#050914}
 .gameViewport{position:relative;flex:1;overflow:hidden;min-height:0;background:#080e1c}
 .roomBg{position:absolute;inset:0;background-position:center;background-size:cover;filter:brightness(.85) saturate(.9)}
@@ -20,11 +21,35 @@
 .worldLabel{position:absolute;top:25px;left:34px;display:flex;flex-direction:column;gap:4px;text-shadow:0 2px 8px #000}
 .worldLabel span{font:22px 'Cormorant Garamond';letter-spacing:.25em}.worldLabel b{font-size:12px;font-weight:300;letter-spacing:.2em;color:#aab8d1}
 .groundLine{position:absolute;left:0;right:0;bottom:12.5%;height:3px;background:linear-gradient(90deg,transparent,#9ebeff,rgba(180,207,255,.6),transparent);box-shadow:0 0 14px #8ab8ff}
-.playerSprite{position:absolute;bottom:12.5%;width:145px;height:390px;display:flex;align-items:end;justify-content:center;transform-origin:center bottom;z-index:4;transition:filter .1s}
-.playerSprite img{height:100%;width:auto;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(0,0,0,.7))}
-.weapon{position:absolute;width:5px;height:150px;right:3px;bottom:10px;background:linear-gradient(#a8dfff,#263f69);box-shadow:0 0 10px #68bfff;transform:rotate(-8deg);transform-origin:bottom}
-.weapon.sword{height:120px;width:9px;border-radius:5px;background:linear-gradient(90deg,#24344b,#e4f3ff,#536d91);transform:rotate(32deg);bottom:85px}
-.slash{position:absolute;right:-75px;bottom:125px;width:130px;height:95px;border-top:5px solid #bde8ff;border-radius:50%;transform:rotate(-25deg);filter:drop-shadow(0 0 12px #65bfff)}
+/* Type-A7 sprite loops: the character now changes pose while travelling. */
+.playerSprite{position:absolute;bottom:12.5%;width:240px;height:300px;z-index:4;transform-origin:center bottom;background-repeat:no-repeat;filter:drop-shadow(0 8px 8px rgba(0,0,0,.55));will-change:background-position,transform}
+.sprite-idle{background-image:url('/assets/sprites/walk-strip.png');background-size:1200px 300px;background-position:0 0;animation:idleBreath 1.8s ease-in-out infinite}
+.sprite-walk{background-image:url('/assets/sprites/walk-strip.png');background-size:1200px 300px;animation:walkCycle .62s steps(5) infinite}
+.sprite-run{background-image:url('/assets/sprites/run-strip.png');background-size:960px 300px;animation:runCycle .42s steps(4) infinite}
+.sprite-jump{background-image:url('/assets/sprites/jump-strip.png');background-size:960px 300px;animation:jumpCycle .55s steps(4) infinite}
+.sprite-staff-attack{background-image:url('/assets/sprites/staff-attack-strip.png');background-size:720px 300px;animation:staffStrike .48s steps(3) 1 both}
+.sprite-sword-attack{background-image:url('/assets/sprites/sword-attack-strip.png');background-size:720px 300px;animation:swordStrike .46s steps(3) 1 both}
+@keyframes idleBreath{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes walkCycle{from{background-position:0 0}to{background-position:-1200px 0}}
+@keyframes runCycle{from{background-position:0 0}to{background-position:-960px 0}}
+@keyframes jumpCycle{from{background-position:0 0}to{background-position:-960px 0}}
+@keyframes staffStrike{from{background-position:0 0}to{background-position:-720px 0}}
+@keyframes swordStrike{from{background-position:0 0}to{background-position:-720px 0}}
+/* VP-2258: the long shaft stays fixed. The upper ornament rotates and a holographic blade deploys from the energized core. */
+.weaponRig{position:absolute;left:112px;bottom:7px;width:8px;height:180px;pointer-events:none;z-index:5}
+.weaponShaft{position:absolute;left:1px;bottom:0;width:5px;height:178px;border-radius:3px;background:linear-gradient(90deg,#17283d,#a9c8e8 45%,#263f62);box-shadow:0 0 8px rgba(95,181,255,.6)}
+.weaponCore{position:absolute;left:-4px;bottom:163px;width:13px;height:13px;border-radius:50%;background:#73d8ff;box-shadow:0 0 7px #6dcaff,0 0 17px #55baff;opacity:.65}
+.weaponHead{position:absolute;left:-5px;bottom:174px;width:16px;height:22px;border:2px solid #9ac8ed;background:linear-gradient(135deg,#1b2c43,#b4d7f4,#253e60);clip-path:polygon(50% 0,100% 38%,75% 100%,25% 100%,0 38%);transform-origin:50% 85%;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.weaponBlade{position:absolute;left:5px;bottom:169px;width:0;height:12px;opacity:0;transform:rotate(-28deg);transform-origin:left center;clip-path:polygon(0 38%,84% 0,100% 50%,84% 100%,0 62%);background:linear-gradient(180deg,#e9fbff,#70d8ff 45%,#2a8fff);filter:drop-shadow(0 0 8px #62caff);transition:width .42s cubic-bezier(.16,.8,.25,1),opacity .15s}
+.weaponRigSword .weaponBlade{width:132px;opacity:1}
+.weaponRigSword .weaponHead{transform:rotate(180deg)}
+.weaponRigTransforming .weaponCore{opacity:1;box-shadow:0 0 12px #a6edff,0 0 28px #46baff;animation:corePulse .22s ease-in-out infinite alternate}
+.weaponRigTransformingToSword .weaponHead{transform:rotate(180deg)}
+.weaponRigTransformingToSword .weaponBlade{width:132px;opacity:1}
+.weaponRigTransformingToStaff .weaponHead{transform:rotate(0deg)}
+.weaponRigTransformingToStaff .weaponBlade{width:0;opacity:0}
+@keyframes corePulse{from{transform:scale(.8)}to{transform:scale(1.5)}}
+
 .weaponPickup{position:absolute;left:490px;bottom:13%;width:60px;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:end;color:#cce6ff;text-shadow:0 0 8px #4daaff;font:11px 'Cormorant Garamond';transition:opacity .3s}
 .pickupStaff{height:130px;width:5px;background:linear-gradient(#c5eaff,#253c61);box-shadow:0 0 12px #64baff;position:relative}
 .pickupStaff:before{content:'◇';position:absolute;top:-23px;left:-9px;font-size:25px}
@@ -54,6 +79,6 @@
 .belowBar{height:38px;display:flex;align-items:center;gap:15px;padding:0 18px;background:#070c17;border-top:1px solid #27364e;font:10px 'Cormorant Garamond';letter-spacing:.2em;color:#8d9bb2}
 .belowBar span{margin-right:auto}.belowBar button{background:transparent;border:0;color:#b7c5d9;font-size:11px}
 .mobileControls{display:none}
-@media(max-width:700px){.titleContent{padding-top:17vh}.ornament{margin-bottom:10vh}.titleMenu button{font-size:15px}.playerSprite{height:260px;width:100px}.controlsHint{font-size:9px;left:10px;right:10px;text-align:center;bottom:8px}.hud{left:12px;right:12px;top:12px}.healthBar{width:90px}.hudRight{gap:8px;font-size:9px}.dialogueOverlay{padding:10px}.dialogueBox{padding:15px}.dialogueBox p{font-size:14px}.mobileControls{display:flex;justify-content:center;gap:10px;background:#080e1b;padding:8px}.mobileControls button{touch-action: none;user-select:none;-webkit-user-select:none;background:#17253a;border:1px solid #526b8e;border-radius:8px;padding:10px 18px}.mapPanel{inset:15% 5%}}
+@media(max-width:700px){.titleHotspot{width:34%;height:5.2%}.titleContent{padding-top:17vh}.ornament{margin-bottom:10vh}.titleMenu button{font-size:15px}.playerSprite{height:300px;width:240px;zoom:.8}.weaponRig{transform:scale(.8);transform-origin:bottom left}.controlsHint{font-size:9px;left:10px;right:10px;text-align:center;bottom:8px}.hud{left:12px;right:12px;top:12px}.healthBar{width:90px}.hudRight{gap:8px;font-size:9px}.dialogueOverlay{padding:10px}.dialogueBox{padding:15px}.dialogueBox p{font-size:14px}.mobileControls{display:flex;justify-content:center;gap:10px;background:#080e1b;padding:8px}.mobileControls button{touch-action: none;user-select:none;-webkit-user-select:none;background:#17253a;border:1px solid #526b8e;border-radius:8px;padding:10px 18px}.mapPanel{inset:15% 5%}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
