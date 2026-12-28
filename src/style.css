@@ -1,18 +1,21 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500&display=swap');
 :root{font-family:'Noto Serif KR',serif;color:#e5e8f0;background:#050812;font-synthesis:none}
 *{box-sizing:border-box}button:focus-visible{outline:2px solid #c7e6ff;outline-offset:3px}html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}button{font:inherit;color:inherit;cursor:pointer}
-/* The painted title artwork is the menu: buttons are transparent hit-zones over its lettering. */
+/* The menu artwork itself is rendered as the button surface. Each button uses an exact crop of the original title image, so the visible lettering and ornament are the interactive element, not an invisible hit target. */
 .titleScreen{height:100%;width:100%;position:relative;background:#050812 url('/assets/title-city.png') center center/100% 100% no-repeat;overflow:hidden}
-.titleHotspots{position:absolute;inset:0}
-.titleHotspot{position:absolute;left:50%;width:23%;height:4.8%;transform:translateX(-50%);border:0;border-radius:4px;background:transparent;cursor:pointer;transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
-.titleHotspotStart{top:53.8%}
-.titleHotspotSettings{top:59.8%}
-.titleHotspotAchievements{top:64.8%}
-.titleHotspotCollection{top:69.8%}
-.titleHotspotExit{top:74.8%}
-.titleHotspot:hover,.titleHotspot:focus-visible{background:rgba(135,190,255,.12);box-shadow:0 0 20px rgba(150,205,255,.42),inset 0 0 12px rgba(190,225,255,.15);outline:1px solid rgba(205,231,255,.75);transform:translateX(-50%) scale(1.04)}
-.titleHotspotStart:focus-visible{background:rgba(135,190,255,.16)}
-.titleToast{bottom:25px}
+.titleMenuArtwork{position:absolute;inset:0}
+.titleArtworkButton{position:absolute;display:block;padding:0;border:0;border-radius:2px;background-image:url('/assets/title-city.png');background-repeat:no-repeat;background-size:var(--crop-w) var(--crop-h);background-position:var(--crop-x) var(--crop-y);background-color:transparent;cursor:pointer;transition:filter .18s ease,transform .18s ease,box-shadow .18s ease;}
+.titleArtworkButton:hover,.titleArtworkButton:focus-visible{filter:brightness(1.65) drop-shadow(0 0 8px rgba(150,210,255,.85));outline:1px solid rgba(205,231,255,.65);outline-offset:3px;transform:scale(1.035);z-index:2}
+.titleArtworkButton:active{filter:brightness(1.9)}
+.titlePanelBackdrop{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:rgba(2,6,15,.66);backdrop-filter:blur(5px)}
+.titlePanel{position:relative;width:min(520px,88vw);padding:34px 38px 28px;border:1px solid rgba(173,205,245,.65);background:linear-gradient(145deg,rgba(12,22,40,.97),rgba(5,11,24,.98));box-shadow:0 0 50px #000b;color:#e7efff}
+.titlePanel h2{margin:0 0 24px;text-align:center;font:26px 'Cormorant Garamond','Noto Serif KR',serif;letter-spacing:.18em}
+.titlePanel p{font-size:13px;line-height:1.9;color:#b9c9e0}
+.titlePanelClose{position:absolute;right:12px;top:8px;border:0;background:transparent;font-size:25px;color:#dceaff}
+.titlePanelConfirm{display:block;margin:25px auto 0;padding:8px 30px;border:1px solid #9bbce8;background:rgba(65,103,151,.22);color:#edf5ff}
+.settingRow{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:18px 0;font-size:13px;color:#dbe8fb}
+.settingRow input{width:48%;accent-color:#8fc8ff}.settingRow select{min-width:110px;padding:5px;background:#101d32;border:1px solid #607b9e;color:#e7efff}
+.titleReducedMotion .titleArtworkButton{transition:none}
 .gameShell{height:100%;width:100%;display:flex;flex-direction:column;background:#050914}
 .gameViewport{position:relative;flex:1;overflow:hidden;min-height:0;background:#080e1c}
 .roomBg{position:absolute;inset:0;background-position:center;background-size:cover;filter:brightness(.85) saturate(.9)}
@@ -79,6 +82,6 @@
 .belowBar{height:38px;display:flex;align-items:center;gap:15px;padding:0 18px;background:#070c17;border-top:1px solid #27364e;font:10px 'Cormorant Garamond';letter-spacing:.2em;color:#8d9bb2}
 .belowBar span{margin-right:auto}.belowBar button{background:transparent;border:0;color:#b7c5d9;font-size:11px}
 .mobileControls{display:none}
-@media(max-width:700px){.titleHotspot{width:34%;height:5.2%}.titleContent{padding-top:17vh}.ornament{margin-bottom:10vh}.titleMenu button{font-size:15px}.playerSprite{height:300px;width:240px;zoom:.8}.weaponRig{transform:scale(.8);transform-origin:bottom left}.controlsHint{font-size:9px;left:10px;right:10px;text-align:center;bottom:8px}.hud{left:12px;right:12px;top:12px}.healthBar{width:90px}.hudRight{gap:8px;font-size:9px}.dialogueOverlay{padding:10px}.dialogueBox{padding:15px}.dialogueBox p{font-size:14px}.mobileControls{display:flex;justify-content:center;gap:10px;background:#080e1b;padding:8px}.mobileControls button{touch-action: none;user-select:none;-webkit-user-select:none;background:#17253a;border:1px solid #526b8e;border-radius:8px;padding:10px 18px}.mapPanel{inset:15% 5%}}
+@media(max-width:700px){.titleArtworkButton{min-height:34px}.titlePanel{padding:28px 22px 22px}.playerSprite{height:300px;width:240px;zoom:.8}.weaponRig{transform:scale(.8);transform-origin:bottom left}.controlsHint{font-size:9px;left:10px;right:10px;text-align:center;bottom:8px}.hud{left:12px;right:12px;top:12px}.healthBar{width:90px}.hudRight{gap:8px;font-size:9px}.dialogueOverlay{padding:10px}.dialogueBox{padding:15px}.dialogueBox p{font-size:14px}.mobileControls{display:flex;justify-content:center;gap:10px;background:#080e1b;padding:8px}.mobileControls button{touch-action: none;user-select:none;-webkit-user-select:none;background:#17253a;border:1px solid #526b8e;border-radius:8px;padding:10px 18px}.mapPanel{inset:15% 5%}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

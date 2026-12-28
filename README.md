@@ -45,10 +45,11 @@ The source was statically inspected in this environment. A production Vite build
 
 
 ## Animation and title integration 1.0.3
-- Replaced the separately drawn title menu with transparent, accessible hit areas aligned over the menu text already painted into `title-city.png`.
-- Added Type-A7 frame-strip animation for idle, walking, running, jumping, staff attacks, and sword attacks. Movement now changes the displayed character pose rather than translating one static image only.
+- Rebuilt each title menu item as a visible image-backed button using a precisely aligned crop of `title-city.png`; the visible lettering/ornament is the button surface itself, not an invisible hit area.
+- Added working settings, achievements, collection, and exit-information panels. Settings include display brightness and reduced menu motion.
+- Kept Type-A7 frame-strip animation for walking, running, jumping, staff attacks, and sword attacks. Movement changes the displayed character pose rather than translating one static image only.
 - Added VP-2258 transformation timing: the long shaft remains fixed, the upper ornament rotates, the core illuminates, and the holographic blade deploys or retracts.
 - Added separate forward and reverse transformation states so sword-to-staff retraction is animated in the opposite direction.
 - Sprite strips are stored under `public/assets/sprites/`.
 
-The JSX source was parser-checked. A full Vite production build was not run because `npm install` timed out in this environment; complete `npm install` and `npm run build` locally or in Vercel before deployment.
+The source was reviewed after the title-menu changes. A full Vite production build could not be completed because `npm install` timed out in this environment; run `npm install` and `npm run build` locally or in Vercel before deployment.
