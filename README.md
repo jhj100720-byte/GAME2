@@ -1,4 +1,4 @@
-# TARTAROS — Phase 1 Stabilization
+# TARTAROS — Phase 1 Stabilization (Improved)
 
 React + Vite project for Vercel deployment.
 
@@ -24,25 +24,21 @@ Vite writes the production site to `dist/`.
 - Build Command: `npm run build`
 - Output Directory: `dist`
 
+## Improved build 1.0.2
+- Corrected the documented React snapshot frequency to 10 Hz.
+- Added the opening free-will narration to the story sequence.
+- Prevented repeated boss damage from a single attack swing.
+- Added boss contact damage, temporary player invulnerability, and a defeat/restart state.
+- Added keyboard focus visibility, touch-action handling, and reduced-motion support.
+
 ## Phase 1 changes
 - Fixed the invalid escaped-newline source issue by replacing the affected game component with clean JSX.
 - Moved title-screen and dialogue-overlay UI into separate components.
 - Moved story dialogue data into `src/data/dialogues.js`.
-- Kept the gameplay simulation in refs and limited React player snapshots to 20 updates per second rather than rendering on every animation frame.
+- Kept the gameplay simulation in refs and limited React player snapshots to 10 updates per second rather than rendering on every animation frame.
 - Kept one animation loop and one set of keyboard listeners for each gameplay session.
+- Added a story-opening narration line to the dialogue sequence.
+- Limited boss damage to one hit per attack swing and added boss contact damage, player invulnerability frames, and a defeat/restart state.
 - Replaced floating `latest` package versions with pinned dependency versions for more reproducible installs.
 
 The source was statically inspected in this environment. A production Vite build could not be run because npm package installation timed out and the packages were not present in the local cache. Run `npm install` and `npm run build` in Vercel or locally to complete the build verification.
-
-
-## Phase 2 — Character integration
-
-- Kept the supplied `public/assets/type-a7.png` transparent character artwork as the in-game character source.
-- Added state-driven illustrated motion effects for idle, walk, jump, fall, attack, and hit.
-- Added VP-2258 staff/split-blade presentation states, toggled with `Q`.
-- Added contact damage and a short hit reaction when the active BETA-391 test boss touches Type-A7.
-- Existing keyboard controls, dialogue flow, title screen, and Vercel/Vite configuration are retained.
-
-### Important asset limitation
-
-The supplied archive contains a single standing Type-A7 PNG, not separate limb layers, a frame-by-frame animation sheet, or a standalone VP-2258 weapon image. Therefore this phase uses restrained CSS motion on the original illustration and a CSS-drawn weapon overlay. It does **not** claim to contain hand-drawn per-frame character poses or an exact cut-out of the original weapon. Those require the original animation/weapon source images.

@@ -1,4 +1,5 @@
 export const dialogues = [
+  { speaker: 'NARRATION', text: '나의 선택이 누군가로 흔들린다면 그것이 나의 선택이 맞는가, 아니면 남의 선택인가. 그대에게 묻는다. 그대는 누구인가? 그대는 남에게 휘둘리는가? 남에게 선택을 맡기고 그대로 움직이는 것이 자신의 의지라고 부를 수 있는가?' },
   { speaker: 'SYSTEM', text: '…코드 시그마, 대상이 깨어났다.' },
   { speaker: 'UNKNOWN', text: '큼… 아아, 에타-1225. 들립니까?' },
   { speaker: 'SYSTEM', text: '…청각 센서는 정상인 것 같군. 움직여 보시겠습니까.' },

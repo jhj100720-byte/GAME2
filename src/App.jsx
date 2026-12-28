@@ -6,7 +6,7 @@ import DialogueOverlay from './components/DialogueOverlay.jsx';
 const ROOM_WIDTH = 1800;
 const INITIAL_WORLD = () => ({
   x: 210, y: 0, vx: 0, vy: 0, ground: true, face: 1,
-  hp: 100, attack: 0, dash: 0, hit: 0, hitCooldown: 0
+  hp: 100, attack: 0, attackHit: false, dash: 0, invulnerable: 0, bossAttackCooldown: 0
 });
 const INITIAL_BOSS = () => ({ x: 1130, hp: 100, active: false, hitFlash: 0 });
 
@@ -117,7 +117,7 @@ export default function App() {
       keysRef.current[key] = true;
       const world = worldRef.current;
 
-      if (key === 'j' && weaponRef.current) world.attack = 0.22;
+      if (key === 'j' && weaponRef.current && world.attack <= 0) { world.attack = 0.22; world.attackHit = false; }
       if (key === 'q' && weaponRef.current) {
         const nextMode = !weaponModeRef.current;
         weaponModeRef.current = nextMode;
@@ -128,7 +128,7 @@ export default function App() {
         world.vy = -620;
         world.ground = false;
       }
-      if (key === 'shift') {
+      if (key === 'shift' && world.dash <= 0) {
         world.dash = 0.18;
         world.vx = world.face * 850;
       }
@@ -184,42 +184,34 @@ export default function App() {
         world.ground = true;
       }
       world.attack = Math.max(0, world.attack - delta);
-      world.hit = Math.max(0, world.hit - delta);
-      world.hitCooldown = Math.max(0, world.hitCooldown - delta);
+      world.invulnerable = Math.max(0, world.invulnerable - delta);
+      world.bossAttackCooldown = Math.max(0, world.bossAttackCooldown - delta);
 
+      // One successful hit per swing; holding the attack key cannot drain the boss instantly.
       const activeBoss = bossRef.current;
-      if (activeBoss.active && activeBoss.hp > 0 && world.attack > 0 && Math.abs(world.x - activeBoss.x) < 155) {
-        bossDamageAccumulatorRef.current += delta;
-        if (bossDamageAccumulatorRef.current >= 0.1) {
-          bossDamageAccumulatorRef.current = 0;
-          const updatedBoss = { ...activeBoss, hp: Math.max(0, activeBoss.hp - 8), hitFlash: 0.08 };
-          bossRef.current = updatedBoss;
-          setBoss(updatedBoss);
-        }
-      } else {
-        bossDamageAccumulatorRef.current = 0;
+      const bossDistance = activeBoss.x - world.x;
+      const facingBoss = Math.sign(bossDistance) === world.face;
+      if (activeBoss.active && activeBoss.hp > 0 && world.attack > 0 && !world.attackHit &&
+          Math.abs(bossDistance) < 165 && facingBoss) {
+        world.attackHit = true;
+        const updatedBoss = { ...activeBoss, hp: Math.max(0, activeBoss.hp - 12), hitFlash: 0.12 };
+        bossRef.current = updatedBoss;
+        setBoss(updatedBoss);
       }
 
-      // The active test boss can now register contact hits; a short cooldown
-      // prevents repeated damage every animation frame.
-      if (activeBoss.active && activeBoss.hp > 0 &&
-          Math.abs(world.x - activeBoss.x) < 92 && world.hitCooldown <= 0) {
+      // The test unit now presents a readable contact threat during the boss check.
+      if (activeBoss.active && activeBoss.hp > 0 && Math.abs(bossDistance) < 115 &&
+          world.bossAttackCooldown <= 0 && world.invulnerable <= 0) {
         world.hp = Math.max(0, world.hp - 8);
-        world.hit = 0.28;
-        world.hitCooldown = 0.9;
+        world.invulnerable = 0.65;
+        world.bossAttackCooldown = 1.0;
+        notify('베타-391의 공격을 받았습니다.');
       }
 
-      // Drive the illustrated character's motion states without replacing
-      // the supplied transparent Type-A7 artwork with generated artwork.
+      // Move the character and camera directly each frame for smooth motion.
       if (playerSpriteRef.current) {
-        const sprite = playerSpriteRef.current;
-        sprite.style.left = `${world.x}px`;
-        sprite.style.transform = `translateY(${world.y}px) scaleX(${world.face})`;
-        const action = world.hit > 0 ? 'hit'
-          : world.attack > 0 ? 'attack'
-          : !world.ground ? (world.vy < 0 ? 'jump' : 'fall')
-          : (movingLeft || movingRight) ? 'walk' : 'idle';
-        sprite.dataset.action = action;
+        playerSpriteRef.current.style.left = `${world.x}px`;
+        playerSpriteRef.current.style.transform = `translateY(${world.y}px) scaleX(${world.face})`;
       }
       if (roomContentRef.current) {
         roomContentRef.current.style.transform = `translateX(${Math.max(-520, Math.min(0, 520 - world.x * 0.28))}px)`;
@@ -262,17 +254,10 @@ export default function App() {
         <div className="roomContent" ref={roomContentRef} style={{ transform: `translateX(${Math.max(-520, Math.min(0, 520 - player.x * 0.28))}px)` }}>
           <div className="worldLabel"><span>TARTAROS</span><b>{chapter}</b></div>
           <div className="weaponPickup" style={{ opacity: weapon ? 0 : 1 }}><div className="pickupStaff">⌁</div><span>VP-2258</span><small>E : 획득</small></div>
-          <div className="playerSprite" ref={playerSpriteRef} style={{ left: player.x, transform: `translateY(${player.y}px) scaleX(${player.face})` }}>
+          <div className="playerSprite" ref={playerSpriteRef} style={{ left: player.x, transform: `translateY(${player.y}px) scaleX(${player.face})`, opacity: player.invulnerable > 0 && Math.floor(player.invulnerable * 12) % 2 === 0 ? 0.45 : 1 }}>
             <img src="/assets/type-a7.png" alt="Type-A7 플레이어 캐릭터" />
             {player.attack > 0 && <div className="slash" />}
-            {weapon && (
-              <div className={`weaponRig ${weaponMode ? 'weaponRig--split' : 'weaponRig--staff'}`} aria-label="VP-2258">
-                <span className="weaponGrip" />
-                <span className="weaponCore" />
-                <span className="weaponSide weaponSide--top" />
-                <span className="weaponSide weaponSide--bottom" />
-              </div>
-            )}
+            {weapon && <div className={`weapon ${weaponMode ? 'sword' : ''}`} />}
           </div>
           <div className="trainingDummy" style={{ display: weapon ? 'block' : 'none' }}><div className="dummyHead" /><div className="dummyBody" /><div className="dummyLabel">TRAINING UNIT</div></div>
           {boss.active && boss.hp > 0 && <div className="bossUnit" style={{ left: boss.x }}><div className="bossCore">β</div><div className="bossName">BETA-391</div></div>}
@@ -287,6 +272,7 @@ export default function App() {
         {toast && <div className="toast">{toast}</div>}
         {showMap && <div className="mapPanel"><button onClick={() => setShowMap(false)}>닫기 ×</button><h3>구역 지도</h3><div className="mapLine"><span>기동 연구소</span><i /><span className="locked">외곽 통로 ▣</span></div><p>아직 탐색하지 않은 구역은 기록되지 않습니다.</p></div>}
         {screen === 'dialogue' && <DialogueOverlay dialogue={dialogues[dialogue]} onContinue={nextDialogue} />}
+        {player.hp <= 0 && <div className="dialogueOverlay"><div className="dialogueBox"><span>SYSTEM</span><p>동기화가 중단되었습니다. 다시 시작하십시오.</p><button onClick={start}>재시작</button></div></div>}
         {boss.active && boss.hp <= 0 && <div className="dialogueOverlay"><div className="dialogueBox"><span>SYSTEM</span><p>통합 점검 완료. 베타-391의 작동이 정지되었습니다.</p><button onClick={() => { const stopped = { ...bossRef.current, active: false }; bossRef.current = stopped; setBoss(stopped); setChapter('연구소 붕괴'); notify('연구소가 붕괴하고 있습니다. 출구를 향해 이동하십시오.'); }}>계속</button></div></div>}
       </div>
       <div className="belowBar"><span>CHAPTER 01 — AWAKENING</span><button onClick={restart}>타이틀로</button><button onClick={() => setShowMap((visible) => !visible)}>지도 M</button></div>
