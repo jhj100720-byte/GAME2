@@ -6,7 +6,7 @@ import DialogueOverlay from './components/DialogueOverlay.jsx';
 const ROOM_WIDTH = 1800;
 const INITIAL_WORLD = () => ({
   x: 210, y: 0, vx: 0, vy: 0, ground: true, face: 1,
-  hp: 100, attack: 0, dash: 0
+  hp: 100, attack: 0, dash: 0, hit: 0, hitCooldown: 0
 });
 const INITIAL_BOSS = () => ({ x: 1130, hp: 100, active: false, hitFlash: 0 });
 
@@ -184,6 +184,8 @@ export default function App() {
         world.ground = true;
       }
       world.attack = Math.max(0, world.attack - delta);
+      world.hit = Math.max(0, world.hit - delta);
+      world.hitCooldown = Math.max(0, world.hitCooldown - delta);
 
       const activeBoss = bossRef.current;
       if (activeBoss.active && activeBoss.hp > 0 && world.attack > 0 && Math.abs(world.x - activeBoss.x) < 155) {
@@ -198,10 +200,26 @@ export default function App() {
         bossDamageAccumulatorRef.current = 0;
       }
 
-      // Move the character and camera directly each frame for smooth motion.
+      // The active test boss can now register contact hits; a short cooldown
+      // prevents repeated damage every animation frame.
+      if (activeBoss.active && activeBoss.hp > 0 &&
+          Math.abs(world.x - activeBoss.x) < 92 && world.hitCooldown <= 0) {
+        world.hp = Math.max(0, world.hp - 8);
+        world.hit = 0.28;
+        world.hitCooldown = 0.9;
+      }
+
+      // Drive the illustrated character's motion states without replacing
+      // the supplied transparent Type-A7 artwork with generated artwork.
       if (playerSpriteRef.current) {
-        playerSpriteRef.current.style.left = `${world.x}px`;
-        playerSpriteRef.current.style.transform = `translateY(${world.y}px) scaleX(${world.face})`;
+        const sprite = playerSpriteRef.current;
+        sprite.style.left = `${world.x}px`;
+        sprite.style.transform = `translateY(${world.y}px) scaleX(${world.face})`;
+        const action = world.hit > 0 ? 'hit'
+          : world.attack > 0 ? 'attack'
+          : !world.ground ? (world.vy < 0 ? 'jump' : 'fall')
+          : (movingLeft || movingRight) ? 'walk' : 'idle';
+        sprite.dataset.action = action;
       }
       if (roomContentRef.current) {
         roomContentRef.current.style.transform = `translateX(${Math.max(-520, Math.min(0, 520 - world.x * 0.28))}px)`;
@@ -247,7 +265,14 @@ export default function App() {
           <div className="playerSprite" ref={playerSpriteRef} style={{ left: player.x, transform: `translateY(${player.y}px) scaleX(${player.face})` }}>
             <img src="/assets/type-a7.png" alt="Type-A7 플레이어 캐릭터" />
             {player.attack > 0 && <div className="slash" />}
-            {weapon && <div className={`weapon ${weaponMode ? 'sword' : ''}`} />}
+            {weapon && (
+              <div className={`weaponRig ${weaponMode ? 'weaponRig--split' : 'weaponRig--staff'}`} aria-label="VP-2258">
+                <span className="weaponGrip" />
+                <span className="weaponCore" />
+                <span className="weaponSide weaponSide--top" />
+                <span className="weaponSide weaponSide--bottom" />
+              </div>
+            )}
           </div>
           <div className="trainingDummy" style={{ display: weapon ? 'block' : 'none' }}><div className="dummyHead" /><div className="dummyBody" /><div className="dummyLabel">TRAINING UNIT</div></div>
           {boss.active && boss.hp > 0 && <div className="bossUnit" style={{ left: boss.x }}><div className="bossCore">β</div><div className="bossName">BETA-391</div></div>}

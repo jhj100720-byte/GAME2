@@ -55,3 +55,105 @@
 .belowBar span{margin-right:auto}.belowBar button{background:transparent;border:0;color:#b7c5d9;font-size:11px}
 .mobileControls{display:none}
 @media(max-width:700px){.titleContent{padding-top:17vh}.ornament{margin-bottom:10vh}.titleMenu button{font-size:15px}.playerSprite{height:260px;width:100px}.controlsHint{font-size:9px;left:10px;right:10px;text-align:center;bottom:8px}.hud{left:12px;right:12px;top:12px}.healthBar{width:90px}.hudRight{gap:8px;font-size:9px}.dialogueOverlay{padding:10px}.dialogueBox{padding:15px}.dialogueBox p{font-size:14px}.mobileControls{display:flex;justify-content:center;gap:10px;background:#080e1b;padding:8px}.mobileControls button{background:#17253a;border:1px solid #526b8e;border-radius:8px;padding:10px 18px}.mapPanel{inset:15% 5%}}
+
+
+/* Phase 2 — Type-A7 illustrated motion states.
+   The source package contains one transparent standing pose, not a multi-frame
+   sprite sheet. These restrained transform animations preserve that artwork. */
+.playerSprite{isolation:isolate;will-change:transform}
+.playerSprite img{
+  transform-origin:50% 88%;
+  will-change:transform,filter;
+}
+.playerSprite[data-action="idle"] img{
+  animation:typeA7Idle 3.2s ease-in-out infinite;
+}
+.playerSprite[data-action="walk"] img{
+  animation:typeA7Walk .42s ease-in-out infinite;
+}
+.playerSprite[data-action="jump"] img{
+  animation:typeA7Jump .28s ease-out both;
+}
+.playerSprite[data-action="fall"] img{
+  animation:typeA7Fall .32s ease-in both;
+}
+.playerSprite[data-action="attack"] img{
+  animation:typeA7Attack .22s ease-out both;
+}
+.playerSprite[data-action="hit"] img{
+  animation:typeA7Hit .28s ease-out both;
+}
+@keyframes typeA7Idle{
+  0%,100%{transform:translateY(0) rotate(0)}
+  50%{transform:translateY(-3px) rotate(.25deg)}
+}
+@keyframes typeA7Walk{
+  0%,100%{transform:translateY(0) rotate(-1.2deg) scaleY(1)}
+  50%{transform:translateY(-5px) rotate(1.2deg) scaleY(.995)}
+}
+@keyframes typeA7Jump{
+  0%{transform:translateY(4px) scaleY(.97)}
+  55%{transform:translateY(-5px) scaleY(1.015)}
+  100%{transform:translateY(0) scaleY(1)}
+}
+@keyframes typeA7Fall{
+  0%{transform:rotate(-1deg) translateY(-2px)}
+  100%{transform:rotate(1.5deg) translateY(2px)}
+}
+@keyframes typeA7Attack{
+  0%{transform:translateX(0) rotate(0) scaleX(1)}
+  35%{transform:translateX(8px) rotate(-3deg) scaleX(1.015)}
+  100%{transform:translateX(0) rotate(0) scaleX(1)}
+}
+@keyframes typeA7Hit{
+  0%{transform:translateX(0) rotate(0);filter:brightness(2.2) sepia(.35)}
+  30%{transform:translateX(-9px) rotate(-2deg);filter:brightness(1.6)}
+  100%{transform:translateX(0) rotate(0);filter:none}
+}
+.playerSprite[data-action="hit"]{filter:drop-shadow(0 0 13px rgba(255,120,120,.9))}
+.playerSprite[data-action="attack"] .slash{animation:slashSweep .22s ease-out both}
+@keyframes slashSweep{
+  0%{opacity:0;transform:rotate(-55deg) scale(.45)}
+  35%{opacity:1}
+  100%{opacity:0;transform:rotate(18deg) scale(1.12)}
+}
+
+/* VP-2258: a CSS-drawn overlay with staff and separated-blade modes.
+   It is an integration placeholder, not a pixel-accurate extraction of the
+   weapon, because the supplied archive contains no separate weapon artwork. */
+.weaponRig{
+  position:absolute;right:5px;bottom:16px;width:28px;height:170px;
+  transform:rotate(-7deg);transform-origin:50% 92%;z-index:3;
+  filter:drop-shadow(0 0 7px rgba(103,190,255,.7));
+  transition:transform .2s ease,height .2s ease;
+}
+.weaponGrip{
+  position:absolute;left:12px;bottom:0;width:4px;height:62px;
+  border-radius:3px;background:linear-gradient(90deg,#17253b,#a9cce9,#263b59);
+  border:1px solid rgba(202,231,255,.55);
+}
+.weaponCore{
+  position:absolute;left:9px;bottom:54px;width:10px;height:110px;
+  background:linear-gradient(90deg,#263a56,#d9f0ff 48%,#597da6);
+  clip-path:polygon(35% 0,65% 0,100% 82%,50% 100%,0 82%);
+  box-shadow:0 0 9px #7bcaff;
+}
+.weaponSide{
+  position:absolute;left:2px;width:6px;height:92px;bottom:63px;
+  border-radius:4px 4px 1px 1px;
+  background:linear-gradient(90deg,#263b56,#c8e8ff,#536f94);
+  clip-path:polygon(35% 0,65% 0,100% 85%,50% 100%,0 85%);
+  transform-origin:50% 100%;
+  opacity:.92;
+}
+.weaponSide--top{transform:rotate(-9deg)}
+.weaponSide--bottom{transform:rotate(9deg)}
+.weaponRig--split{height:145px;transform:rotate(27deg) translate(8px,-26px)}
+.weaponRig--split .weaponCore{height:112px;bottom:48px}
+.weaponRig--split .weaponSide--top{transform:translate(-17px,-12px) rotate(-32deg)}
+.weaponRig--split .weaponSide--bottom{transform:translate(17px,-12px) rotate(32deg)}
+.weaponRig--split .weaponGrip{transform:rotate(-7deg)}
+@media(prefers-reduced-motion:reduce){
+  .playerSprite img,.playerSprite[data-action] img{animation:none!important}
+  .weaponRig,.weaponRig *{transition:none!important}
+}
